@@ -8,7 +8,9 @@ import com.fulfilment.application.monolith.warehouses.domain.ports.LocationResol
 import com.fulfilment.application.monolith.warehouses.domain.ports.ReplaceWarehouseOperation;
 import com.fulfilment.application.monolith.warehouses.domain.ports.WarehouseStore;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.transaction.Transactional;
 import java.time.LocalDateTime;
+import java.util.List;
 
 @ApplicationScoped
 public class ReplaceWarehouseUseCase implements ReplaceWarehouseOperation {
@@ -22,12 +24,9 @@ public class ReplaceWarehouseUseCase implements ReplaceWarehouseOperation {
   }
 
   @Override
+  @Transactional
   public void replace(Warehouse newWarehouse) {
-    if (newWarehouse.businessUnitCode == null || newWarehouse.businessUnitCode.isBlank()) {
-      throw new WarehouseValidationException("Business unit code is required");
-    }
-
-    Warehouse existing = warehouseStore.findByBusinessUnitCode(newWarehouse.businessUnitCode);
+    Warehouse existing = warehouseStore.findActiveByBusinessUnitCode(newWarehouse.businessUnitCode);
     if (existing == null) {
       throw new WarehouseNotFoundException(
           "Warehouse not found for business unit code: " + newWarehouse.businessUnitCode);
@@ -38,29 +37,19 @@ public class ReplaceWarehouseUseCase implements ReplaceWarehouseOperation {
       throw new WarehouseValidationException("Invalid or unknown location: " + newWarehouse.location);
     }
 
-    int existingStock = existing.stock == null ? 0 : existing.stock;
-    int newCapacity = newWarehouse.capacity == null ? 0 : newWarehouse.capacity;
-    int newStock = newWarehouse.stock == null ? 0 : newWarehouse.stock;
+    List<Warehouse> activeAtNewLocation = warehouseStore.getActiveByLocation(newWarehouse.location);
+    newWarehouse.validateForReplace(existing, loc, activeAtNewLocation);
 
-    if (newCapacity < existingStock) {
-      throw new WarehouseValidationException(
-          "New warehouse capacity must accommodate existing stock: " + existingStock);
-    }
+    // Per Briefing: archive (hard delete) current, then create new with same BU code
+    warehouseStore.remove(existing);
 
-    if (newStock != existingStock) {
-      throw new WarehouseValidationException(
-          "Stock of the new warehouse must match the previous warehouse stock: " + existingStock);
-    }
-
-    Warehouse toSave = new Warehouse();
-    toSave.id = existing.id;
-    toSave.businessUnitCode = newWarehouse.businessUnitCode;
-    toSave.location = newWarehouse.location;
-    toSave.capacity = newWarehouse.capacity;
-    toSave.stock = newWarehouse.stock;
-    toSave.createdAt = LocalDateTime.now();
-    toSave.archivedAt = null;
-
-    warehouseStore.update(toSave);
+    Warehouse toCreate = new Warehouse();
+    toCreate.businessUnitCode = newWarehouse.businessUnitCode;
+    toCreate.location = newWarehouse.location;
+    toCreate.capacity = newWarehouse.capacity;
+    toCreate.stock = newWarehouse.stock;
+    toCreate.createdAt = LocalDateTime.now();
+    toCreate.archivedAt = null;
+    warehouseStore.create(toCreate);
   }
 }

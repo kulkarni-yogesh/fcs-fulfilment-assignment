@@ -86,21 +86,16 @@ public class StoreResource {
   @Path("{id}")
   @Transactional
   public Store patch(Long id, Store updatedStore) {
-    if (updatedStore.name == null) {
-      throw new WebApplicationException("Store Name was not set on request.", 422);
-    }
-
     Store entity = Store.findById(id);
-
     if (entity == null) {
       throw new WebApplicationException("Store with id of " + id + " does not exist.", 404);
     }
 
-    if (entity.name != null) {
+    // PATCH: apply only fields present in the request
+    if (updatedStore.name != null) {
       entity.name = updatedStore.name;
     }
-
-    if (entity.quantityProductsInStock != 0) {
+    if (updatedStore.quantityProductsInStock != null) {
       entity.quantityProductsInStock = updatedStore.quantityProductsInStock;
     }
 

@@ -31,7 +31,7 @@ public class LegacyStoreManagerGateway {
           "Store created. [ name ="
               + store.name
               + " ] [ items on stock ="
-              + store.quantityProductsInStock
+              + (store.quantityProductsInStock != null ? store.quantityProductsInStock : 0)
               + "]";
       Files.write(tempFile, content.getBytes());
       System.out.println("Data written to temporary file.");

@@ -66,7 +66,7 @@ public class WarehouseResourceImpl implements WarehouseResource {
     domain.businessUnitCode = businessUnitCode;
     replaceWarehouseUseCase.replace(domain);
     com.fulfilment.application.monolith.warehouses.domain.models.Warehouse updated =
-        warehouseStore.findByBusinessUnitCode(businessUnitCode);
+        warehouseStore.findActiveByBusinessUnitCode(businessUnitCode);
     return toWarehouseResponse(updated);
   }
 

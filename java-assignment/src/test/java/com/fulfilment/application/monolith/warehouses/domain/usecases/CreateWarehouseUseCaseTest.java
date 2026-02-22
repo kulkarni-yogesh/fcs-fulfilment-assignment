@@ -44,8 +44,8 @@ class CreateWarehouseUseCaseTest {
     warehouse.stock = 10;
 
     when(locationResolver.resolveByIdentifier("ZWOLLE-001")).thenReturn(ZWOLLE_001);
-    when(warehouseStore.findByBusinessUnitCode("MWH.NEW")).thenReturn(null);
-    when(warehouseStore.getAll()).thenReturn(Collections.emptyList());
+    when(warehouseStore.findActiveByBusinessUnitCode("MWH.NEW")).thenReturn(null);
+    when(warehouseStore.getActiveByLocation("ZWOLLE-001")).thenReturn(Collections.emptyList());
 
     useCase.create(warehouse);
 
@@ -61,7 +61,7 @@ class CreateWarehouseUseCaseTest {
     warehouse.capacity = 30;
     warehouse.stock = 10;
 
-    when(warehouseStore.findByBusinessUnitCode("MWH.001")).thenReturn(new Warehouse());
+    when(warehouseStore.findActiveByBusinessUnitCode("MWH.001")).thenReturn(new Warehouse());
 
     WarehouseValidationException ex =
         assertThrows(WarehouseValidationException.class, () -> useCase.create(warehouse));
@@ -77,7 +77,7 @@ class CreateWarehouseUseCaseTest {
     warehouse.capacity = 30;
     warehouse.stock = 10;
 
-    when(warehouseStore.findByBusinessUnitCode("MWH.NEW")).thenReturn(null);
+    when(warehouseStore.findActiveByBusinessUnitCode("MWH.NEW")).thenReturn(null);
     when(locationResolver.resolveByIdentifier("INVALID")).thenReturn(null);
 
     WarehouseValidationException ex =
@@ -94,12 +94,12 @@ class CreateWarehouseUseCaseTest {
     warehouse.capacity = 30;
     warehouse.stock = 10;
 
-    when(warehouseStore.findByBusinessUnitCode("MWH.NEW")).thenReturn(null);
+    when(warehouseStore.findActiveByBusinessUnitCode("MWH.NEW")).thenReturn(null);
     when(locationResolver.resolveByIdentifier("ZWOLLE-001")).thenReturn(ZWOLLE_001);
     Warehouse existing = new Warehouse();
     existing.location = "ZWOLLE-001";
     existing.archivedAt = null;
-    when(warehouseStore.getAll()).thenReturn(List.of(existing));
+    when(warehouseStore.getActiveByLocation("ZWOLLE-001")).thenReturn(List.of(existing));
 
     WarehouseValidationException ex =
         assertThrows(WarehouseValidationException.class, () -> useCase.create(warehouse));
@@ -116,9 +116,9 @@ class CreateWarehouseUseCaseTest {
     warehouse.capacity = 50;
     warehouse.stock = 10;
 
-    when(warehouseStore.findByBusinessUnitCode("MWH.NEW")).thenReturn(null);
+    when(warehouseStore.findActiveByBusinessUnitCode("MWH.NEW")).thenReturn(null);
     when(locationResolver.resolveByIdentifier("ZWOLLE-001")).thenReturn(ZWOLLE_001);
-    when(warehouseStore.getAll()).thenReturn(Collections.emptyList());
+    when(warehouseStore.getActiveByLocation("ZWOLLE-001")).thenReturn(Collections.emptyList());
 
     WarehouseValidationException ex =
         assertThrows(WarehouseValidationException.class, () -> useCase.create(warehouse));
@@ -135,9 +135,9 @@ class CreateWarehouseUseCaseTest {
     warehouse.capacity = 20;
     warehouse.stock = 25;
 
-    when(warehouseStore.findByBusinessUnitCode("MWH.NEW")).thenReturn(null);
+    when(warehouseStore.findActiveByBusinessUnitCode("MWH.NEW")).thenReturn(null);
     when(locationResolver.resolveByIdentifier("ZWOLLE-001")).thenReturn(ZWOLLE_001);
-    when(warehouseStore.getAll()).thenReturn(Collections.emptyList());
+    when(warehouseStore.getActiveByLocation("ZWOLLE-001")).thenReturn(Collections.emptyList());
 
     WarehouseValidationException ex =
         assertThrows(WarehouseValidationException.class, () -> useCase.create(warehouse));
@@ -152,6 +152,10 @@ class CreateWarehouseUseCaseTest {
     warehouse.location = "ZWOLLE-001";
     warehouse.capacity = 30;
     warehouse.stock = 10;
+
+    when(warehouseStore.findActiveByBusinessUnitCode("  ")).thenReturn(null);
+    when(locationResolver.resolveByIdentifier("ZWOLLE-001")).thenReturn(ZWOLLE_001);
+    when(warehouseStore.getActiveByLocation("ZWOLLE-001")).thenReturn(Collections.emptyList());
 
     WarehouseValidationException ex =
         assertThrows(WarehouseValidationException.class, () -> useCase.create(warehouse));

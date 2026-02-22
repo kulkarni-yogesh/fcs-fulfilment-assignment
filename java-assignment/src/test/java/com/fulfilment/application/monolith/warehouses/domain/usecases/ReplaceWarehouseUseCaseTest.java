@@ -48,12 +48,14 @@ class ReplaceWarehouseUseCaseTest {
     newWarehouse.capacity = 80;
     newWarehouse.stock = 50;
 
-    when(warehouseStore.findByBusinessUnitCode("MWH.001")).thenReturn(existing);
+    when(warehouseStore.findActiveByBusinessUnitCode("MWH.001")).thenReturn(existing);
     when(locationResolver.resolveByIdentifier("AMSTERDAM-001")).thenReturn(AMSTERDAM);
+    when(warehouseStore.getActiveByLocation("AMSTERDAM-001")).thenReturn(java.util.Collections.emptyList());
 
     useCase.replace(newWarehouse);
 
-    verify(warehouseStore).update(any(Warehouse.class));
+    verify(warehouseStore).remove(any(Warehouse.class));
+    verify(warehouseStore).create(any(Warehouse.class));
   }
 
   @Test
@@ -64,7 +66,7 @@ class ReplaceWarehouseUseCaseTest {
     newWarehouse.capacity = 80;
     newWarehouse.stock = 50;
 
-    when(warehouseStore.findByBusinessUnitCode("MWH.MISSING")).thenReturn(null);
+    when(warehouseStore.findActiveByBusinessUnitCode("MWH.MISSING")).thenReturn(null);
 
     WarehouseNotFoundException ex =
         assertThrows(WarehouseNotFoundException.class, () -> useCase.replace(newWarehouse));
@@ -84,7 +86,7 @@ class ReplaceWarehouseUseCaseTest {
     newWarehouse.capacity = 80;
     newWarehouse.stock = 50;
 
-    when(warehouseStore.findByBusinessUnitCode("MWH.001")).thenReturn(existing);
+    when(warehouseStore.findActiveByBusinessUnitCode("MWH.001")).thenReturn(existing);
     when(locationResolver.resolveByIdentifier("INVALID")).thenReturn(null);
 
     WarehouseValidationException ex =
@@ -105,8 +107,9 @@ class ReplaceWarehouseUseCaseTest {
     newWarehouse.capacity = 40;
     newWarehouse.stock = 50;
 
-    when(warehouseStore.findByBusinessUnitCode("MWH.001")).thenReturn(existing);
+    when(warehouseStore.findActiveByBusinessUnitCode("MWH.001")).thenReturn(existing);
     when(locationResolver.resolveByIdentifier("AMSTERDAM-001")).thenReturn(AMSTERDAM);
+    when(warehouseStore.getActiveByLocation("AMSTERDAM-001")).thenReturn(java.util.Collections.emptyList());
 
     WarehouseValidationException ex =
         assertThrows(WarehouseValidationException.class, () -> useCase.replace(newWarehouse));
@@ -127,8 +130,9 @@ class ReplaceWarehouseUseCaseTest {
     newWarehouse.capacity = 80;
     newWarehouse.stock = 30;
 
-    when(warehouseStore.findByBusinessUnitCode("MWH.001")).thenReturn(existing);
+    when(warehouseStore.findActiveByBusinessUnitCode("MWH.001")).thenReturn(existing);
     when(locationResolver.resolveByIdentifier("AMSTERDAM-001")).thenReturn(AMSTERDAM);
+    when(warehouseStore.getActiveByLocation("AMSTERDAM-001")).thenReturn(java.util.Collections.emptyList());
 
     WarehouseValidationException ex =
         assertThrows(WarehouseValidationException.class, () -> useCase.replace(newWarehouse));

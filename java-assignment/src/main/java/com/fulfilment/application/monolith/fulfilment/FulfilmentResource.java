@@ -1,5 +1,6 @@
 package com.fulfilment.application.monolith.fulfilment;
 
+import com.fulfilment.application.monolith.fulfilment.domain.ports.FulfilmentAssignmentRepository.AssignmentRecord;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.DELETE;
@@ -11,7 +12,6 @@ import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import java.util.List;
-import java.util.stream.Collectors;
 
 /**
  * REST API for associating Warehouses as fulfilment units for Products at Stores.
@@ -31,8 +31,8 @@ public class FulfilmentResource {
       @QueryParam("storeId") Long storeId,
       @QueryParam("productId") Long productId,
       @QueryParam("warehouseId") Long warehouseId) {
-    FulfilmentAssignment assignment = fulfilmentService.assign(storeId, productId, warehouseId);
-    return Response.status(Response.Status.CREATED).entity(toDto(assignment)).build();
+    AssignmentRecord record = fulfilmentService.assign(storeId, productId, warehouseId);
+    return Response.status(Response.Status.CREATED).entity(toDto(record)).build();
   }
 
   @DELETE
@@ -47,17 +47,15 @@ public class FulfilmentResource {
 
   @GET
   public List<FulfilmentAssignmentDto> list() {
-    return fulfilmentService.listAll().stream()
-        .map(this::toDto)
-        .collect(Collectors.toList());
+    return fulfilmentService.listAll().stream().map(FulfilmentResource::toDto).toList();
   }
 
-  private FulfilmentAssignmentDto toDto(FulfilmentAssignment a) {
+  private static FulfilmentAssignmentDto toDto(AssignmentRecord r) {
     FulfilmentAssignmentDto dto = new FulfilmentAssignmentDto();
-    dto.id = a.id;
-    dto.storeId = a.storeId;
-    dto.productId = a.productId;
-    dto.warehouseId = a.warehouseId;
+    dto.id = r.id();
+    dto.storeId = r.storeId();
+    dto.productId = r.productId();
+    dto.warehouseId = r.warehouseId();
     return dto;
   }
 

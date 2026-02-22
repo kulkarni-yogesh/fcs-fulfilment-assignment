@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import com.fulfilment.application.monolith.fulfilment.domain.ports.FulfilmentAssignmentRepository.AssignmentRecord;
 import io.quarkus.test.junit.QuarkusTest;
 import jakarta.inject.Inject;
 import org.junit.jupiter.api.Test;
@@ -15,11 +16,11 @@ class FulfilmentServiceTest {
 
   @Test
   void whenAssignValid_shouldPersist() {
-    FulfilmentAssignment a = fulfilmentService.assign(1L, 1L, 1L);
-    assertNotNull(a.id);
-    assertEquals(1L, a.storeId);
-    assertEquals(1L, a.productId);
-    assertEquals(1L, a.warehouseId);
+    AssignmentRecord a = fulfilmentService.assign(1L, 1L, 1L);
+    assertNotNull(a.id());
+    assertEquals(1L, a.storeId());
+    assertEquals(1L, a.productId());
+    assertEquals(1L, a.warehouseId());
   }
 
   @Test
@@ -46,7 +47,7 @@ class FulfilmentServiceTest {
     fulfilmentService.assign(3L, 3L, 3L);
     fulfilmentService.unassign(3L, 3L, 3L);
     // list should not contain (3,3,3) or we can assign again
-    FulfilmentAssignment again = fulfilmentService.assign(3L, 3L, 3L);
-    assertNotNull(again.id);
+    AssignmentRecord again = fulfilmentService.assign(3L, 3L, 3L);
+    assertNotNull(again.id());
   }
 }

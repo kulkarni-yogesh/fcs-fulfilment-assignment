@@ -15,6 +15,12 @@ public class WarehouseRepository implements WarehouseStore, PanacheRepository<Db
   }
 
   @Override
+  public List<Warehouse> getActiveByLocation(String location) {
+    return find("location = ?1 and archivedAt is null", location)
+        .list().stream().map(DbWarehouse::toWarehouse).toList();
+  }
+
+  @Override
   public void create(Warehouse warehouse) {
     DbWarehouse db = DbWarehouse.fromWarehouse(warehouse);
     persist(db);
@@ -49,11 +55,11 @@ public class WarehouseRepository implements WarehouseStore, PanacheRepository<Db
   }
 
   @Override
-  public Warehouse findByBusinessUnitCode(String buCode) {
+  public Warehouse findActiveByBusinessUnitCode(String buCode) {
     if (buCode == null) {
       return null;
     }
-    DbWarehouse db = find("businessUnitCode", buCode).firstResult();
+    DbWarehouse db = find("businessUnitCode = ?1 and archivedAt is null", buCode).firstResult();
     return db == null ? null : db.toWarehouse();
   }
 

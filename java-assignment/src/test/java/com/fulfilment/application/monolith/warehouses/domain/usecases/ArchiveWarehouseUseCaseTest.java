@@ -37,7 +37,7 @@ class ArchiveWarehouseUseCaseTest {
 
     useCase.archive(warehouse);
 
-    verify(warehouseStore).update(any(Warehouse.class));
+    verify(warehouseStore).remove(any(Warehouse.class));
   }
 
   @Test
@@ -48,11 +48,11 @@ class ArchiveWarehouseUseCaseTest {
     Warehouse existing = new Warehouse();
     existing.id = 1L;
     existing.businessUnitCode = "MWH.001";
-    when(warehouseStore.findByBusinessUnitCode("MWH.001")).thenReturn(existing);
+    when(warehouseStore.findActiveByBusinessUnitCode("MWH.001")).thenReturn(existing);
 
     useCase.archive(warehouse);
 
-    verify(warehouseStore).update(any(Warehouse.class));
+    verify(warehouseStore).remove(any(Warehouse.class));
   }
 
   @Test

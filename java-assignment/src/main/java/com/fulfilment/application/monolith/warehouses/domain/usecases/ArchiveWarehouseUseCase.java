@@ -5,7 +5,7 @@ import com.fulfilment.application.monolith.warehouses.domain.models.Warehouse;
 import com.fulfilment.application.monolith.warehouses.domain.ports.ArchiveWarehouseOperation;
 import com.fulfilment.application.monolith.warehouses.domain.ports.WarehouseStore;
 import jakarta.enterprise.context.ApplicationScoped;
-import java.time.LocalDateTime;
+import jakarta.transaction.Transactional;
 
 @ApplicationScoped
 public class ArchiveWarehouseUseCase implements ArchiveWarehouseOperation {
@@ -17,20 +17,20 @@ public class ArchiveWarehouseUseCase implements ArchiveWarehouseOperation {
   }
 
   @Override
+  @Transactional
   public void archive(Warehouse warehouse) {
     if (warehouse == null || (warehouse.id == null && warehouse.businessUnitCode == null)) {
       throw new WarehouseNotFoundException("Warehouse identifier is required");
     }
     Warehouse existing = warehouse.id != null
         ? warehouseStore.getById(warehouse.id)
-        : warehouseStore.findByBusinessUnitCode(warehouse.businessUnitCode);
+        : warehouseStore.findActiveByBusinessUnitCode(warehouse.businessUnitCode);
     if (existing == null) {
       throw new WarehouseNotFoundException(
           warehouse.id != null
               ? "Warehouse not found for id: " + warehouse.id
               : "Warehouse not found for business unit code: " + warehouse.businessUnitCode);
     }
-    existing.archivedAt = LocalDateTime.now();
-    warehouseStore.update(existing);
+    warehouseStore.remove(existing);
   }
 }
